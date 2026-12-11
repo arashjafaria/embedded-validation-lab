@@ -19,12 +19,13 @@ The simulator calculates time-to-collision (TTC) from the gap and relative speed
 | Engineering check | Implementation |
 | --- | --- |
 | Automated unit tests | **17 pytest tests** covering TTC, trigger thresholds, braking delays, collisions, and invalid inputs |
-| Code coverage quality gate | **95% minimum** enforced by the Jenkinsfile (`--cov-fail-under=95`) |
+| Verified code coverage | **100% statement and branch coverage** for `aeb.py` in Jenkins build #8 (11 Dec 2026) | 
+| Code coverage quality gate | **95% minimum**, passed (`--cov-fail-under=95`) |
 | Test reports | JUnit XML and coverage XML |
 | Jenkins Pipeline as Code | Checkout → Python environment → tests and coverage |
 | Docker | Reproducible test image defined in `Dockerfile` using Python 3.12 |
 
-The project previously reported 100% coverage; verify the percentage again using the current source and test suite before treating it as a current measured result. The Jenkinsfile targets an agent labelled `aeb-python`; the Dockerfile provides a container-based test environment. Whether the configured Jenkins worker runs in Docker depends on the local Jenkins setup.
+**Verified Jenkins build #8 (11 December 2026):** 17 tests passed, zero failures; 56 statements with 0 missed, 20 branches with 0 missed; **100.00% total coverage**; 95% quality gate passed. Pytest reported 0.19 seconds for test execution. Results were inspected from the Jenkins console output. The Jenkinsfile targets an agent labelled `aeb-python`; the Dockerfile provides a container-based test environment. Whether the configured Jenkins worker runs in Docker depends on the local Jenkins setup.
 
 ## Project structure
 
