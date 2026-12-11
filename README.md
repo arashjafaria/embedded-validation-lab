@@ -1,51 +1,71 @@
-# Embedded Systems Validation Lab — Starter 01
+# Automatic Emergency Braking (AEB) — Python Validation Lab
 
-**Goal:** build transferable Python / Pytest / CI skills for automotive, robotics, and embedded system testing.
+**Automotive software validation portfolio | Python · pytest · Jenkins · Docker · CI/CD**
 
-**This is a synthetic educational model, not a certified AEB implementation.** It assumes a straight line, a lead vehicle with constant speed, a simple TTC threshold, fixed response delay, and constant braking deceleration. It does not model sensors, perception, tire friction, road curvature, actual controller requirements, or ISO 26262/SOTIF compliance. The `minimum_gap_m` field records the minimum gap during the simulated interval; the simulation stops early once AEB has activated and the vehicles are no longer closing.
+A reproducible, educational testing project for a simplified **Automatic Emergency Braking (AEB)** decision model. It demonstrates how to translate driving scenarios into automated tests, check edge cases and response timing, and enforce a measurable quality gate in a CI pipeline.
 
-## Run on existing Ubuntu / WSL2
+> **Scope:** This is a synthetic, one-dimensional longitudinal model—not a production AEB controller, sensor model, or ISO 26262/SOTIF validation system.
 
-```bash
-# First unzip this folder into your Ubuntu home directory.
-cd ~/embedded_validation_starter
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
-python generate_report.py
+## What it validates
+
+The simulator calculates time-to-collision (TTC) from the gap and relative speed between an ego and lead vehicle. It triggers AEB when a configurable TTC threshold is reached, applies a response delay and constant braking deceleration, and reports the simulated outcome.
+
+**Scenario inputs:** initial gap, ego speed, lead vehicle speed, TTC threshold, response delay, braking deceleration.
+
+**Reported outputs:** initial TTC, AEB trigger time, braking start, collision result, minimum gap, and final ego speed.
+
+## Verification and CI
+
+| Engineering check | Implementation |
+| --- | --- |
+| Automated unit tests | **17 pytest tests** covering TTC, trigger thresholds, braking delays, collisions, and invalid inputs |
+| Code coverage quality gate | **95% minimum** enforced by the Jenkinsfile (`--cov-fail-under=95`) |
+| Test reports | JUnit XML and coverage XML |
+| Jenkins Pipeline as Code | Checkout → Python environment → tests and coverage |
+| Docker | Reproducible test image defined in `Dockerfile` using Python 3.12 |
+
+The project previously reported 100% coverage; verify the percentage again using the current source and test suite before treating it as a current measured result. The Jenkinsfile targets an agent labelled `aeb-python`; the Dockerfile provides a container-based test environment. Whether the configured Jenkins worker runs in Docker depends on the local Jenkins setup.
+
+## Project structure
+
+```text
+aeb.py                     Simplified longitudinal AEB simulation
+tests/test_aeb.py          TTC, threshold and timing tests
+tests/test_coverage_edges.py  Parameter validation and boundary cases
+generate_report.py         CSV / JSON scenario reporting
+Jenkinsfile                Jenkins pipeline and 95% coverage gate
+Dockerfile                 Container-based Python test environment
+.github/workflows/tests.yml  GitHub Actions test workflow
 ```
 
-Expected: **17 passed**, followed by a CSV and a JSON report in `reports/`.
+## Run locally
 
-## Engineering exercise
+Requires Python 3 and a network connection to install test dependencies.
 
-1. Explain why a scenario with the same speed for the ego and lead vehicles has no finite constant-speed TTC.
-2. Increase response delay and observe the change in collision outcome.
-3. Propose an additional edge-case test (e.g., initially zero gap or invalid parameters).
-4. Review the simulation assumptions; note what is missing before making any safety claim.
+```bash
+git clone https://github.com/arashjafaria/embedded-validation-lab.git
+cd embedded-validation-lab
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+python3 generate_report.py
+```
 
-## Roadmap
+Run the same coverage gate used in Jenkins:
 
-- Week 1: improve scenario coverage, assertions and traceable reports.
-- Next: plug a scenario controller into **Eclipse SUMO** via TraCI.
-- Next: run the suite in CI; the included GitHub Actions workflow provides a baseline.
-- Next: let the OpenShell agent **interpret** a report using an approved tool, without granting access to confidential data or modifying tests without approval.
+```bash
+.venv/bin/python -m pytest --cov=aeb --cov-branch --cov-report=term-missing --cov-fail-under=95
+```
 
-**Cost:** software and the included example: 0 €; downloading Python packages requires ordinary internet, not an AI API or GPU cloud. The included GitHub Actions workflow is intended for public repositories under currently available free hosted runner policies; limits can change.
-# Git practice: learning version control
+Or execute the Docker-based test environment:
 
-## Continuous Integration
-Jenkins automatically runs AEB tests after detecting new Git commits.
+```bash
+docker build -t aeb-validation .
+docker run --rm aeb-validation
+```
 
-### Jenkins Validation Pipeline
+## Engineering relevance
 
-- Automatic SCM polling checks for new Git commits.
-- Tests run on a Docker-based Jenkins Python Agent.
-- All 17 automated tests must pass.
-- Minimum required code coverage: 95%.
-- JUnit test results and coverage reports are retained.
-- The test environment is created from requirements-dev.txt.
+The project emphasizes **automotive test design**, timing and boundary-case analysis, reproducible execution, regression testing, and CI quality gates. The same validation principles are relevant when testing ECU functions and ADAS features against defined requirements.
 
-This is an educational AEB simulation and not a certified
-automotive safety system.
+**Limitations:** No perception/sensor uncertainty, road curvature, tire friction, real vehicle dynamics, CAN bus, or safety certification. Passing tests and high code coverage do **not** establish vehicle-level AEB safety.
